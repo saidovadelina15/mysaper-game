@@ -46,9 +46,9 @@ return field;
 }
 
 function floodReveal(field, r, c, revealedCells) {
-if (r < 0  r >= ROWS  c < 0 || c >= COLS) return;
+  if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
 const cell = field[r][c];
-if (cell.revealed  cell.flagged  cell.mine) return;
+if (cell.revealed || cell.flagged || cell.mine) return;
 cell.revealed = true;
 revealedCells.push({ r, c, adjacent: cell.adjacent });
 if (cell.adjacent === 0) {
@@ -105,7 +105,7 @@ broadcastState(room);
 
 socket.on('reveal', ({ r, c }) => {
 const room = rooms[socket.data.roomId];
-if (!room  room.finished  !room.started) return;
+if (!room || room.finished || !room.started) return;
 const player = room.players[socket.id];
 if (!player || !player.alive) return;
 const cell = room.field[r][c];
