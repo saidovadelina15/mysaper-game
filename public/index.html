@@ -98,7 +98,7 @@ socket.on('joined', (data) => {
   joinPanel.classList.add('hidden');
   gamePanel.classList.remove('hidden');
   buildBoard();
-  statusEl.textContent = Ожидание второго игрока в комнате "${data.roomId}"...;
+  statusEl.textContent = 'Ожидание второго игрока в комнате "${data.roomId}"...';
 });
 
 socket.on('error-msg', (msg) => alert(msg));
