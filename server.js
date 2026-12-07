@@ -65,7 +65,7 @@ function createRoom(roomId) {
   return {
     id: roomId,
     players: {}
-    started: false, finished: false, winner: null,
+    started: false, finished: false, winner: null
   };
 }
 
