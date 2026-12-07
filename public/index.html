@@ -105,7 +105,7 @@ socket.on('error-msg', (msg) => alert(msg));
 
 function buildBoard() {
   boardEl.innerHTML = '';
-  boardEl.style.gridTemplateColumns = repeat(${COLS}, 34px);
+  boardEl.style.gridTemplateColumns = "repeat(" + COLS + ", 34px)";
   cells = [];
   for (let r = 0; r < ROWS; r++) {
     const row = [];
