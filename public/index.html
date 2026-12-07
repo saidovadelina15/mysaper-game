@@ -1,0 +1,175 @@
+[07.12.2026 19:03] Лол: <!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Онлайн Сапер!!</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, sans-serif;
+    background: #1e1e2e; color: #cdd6f4;
+    display: flex; flex-direction: column;
+    align-items: center; padding: 20px; min-height: 100vh;
+  }
+  h1 { margin: 0 0 12px; color: #89b4fa; }
+  .panel {
+    background: #313244; padding: 16px 24px; border-radius: 12px;
+    margin-bottom: 16px; width: 100%; max-width: 600px;
+  }
+  input, button {
+    font-size: 15px; padding: 8px 12px; border-radius: 8px;
+    border: 1px solid #45475a; background: #1e1e2e; color: #cdd6f4; margin: 4px;
+  }
+  button {
+    cursor: pointer; background: #89b4fa; color: #1e1e2e;
+    border: none; font-weight: bold;
+  }
+  button:hover { background: #b4befe; }
+  #board { display: grid; gap: 2px; background: #181825; padding: 6px; border-radius: 10px; user-select: none; }
+  .cell {
+    width: 34px; height: 34px; background: #45475a; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; cursor: pointer; transition: background 0.1s;
+  }
+  .cell:hover { background: #585b70; }
+  .cell.revealed { background: #313244; cursor: default; }
+  .cell.flagged { color: #f9e2af; }
+  .cell.mine { background: #f38ba8 !important; }
+  .cell[data-n="1"] { color: #89b4fa; }
+  .cell[data-n="2"] { color: #a6e3a1; }
+  .cell[data-n="3"] { color: #f38ba8; }
+  .cell[data-n="4"] { color: #cba6f7; }
+  .cell[data-n="5"] { color: #fab387; }
+  .cell[data-n="6"] { color: #94e2d5; }
+  .cell[data-n="7"] { color: #f5c2e7; }
+  .cell[data-n="8"] { color: #f2cdcd; }
+  #scoreboard { display: flex; gap: 16px; flex-wrap: wrap; }
+  .player { padding: 6px 12px; border-radius: 8px; background: #45475a; }
+  .player.dead { opacity: 0.5; text-decoration: line-through; }
+  .hidden { display: none; }
+  #status { margin-top: 12px; font-size: 16px; text-align: center; }
+</style>
+</head>
+<body>
+
+<h1>💣 Онлайн Сапер!!</h1>
+
+<div class="panel" id="joinPanel">
+  <input id="nameInput" placeholder="Ваше имя" maxlength="16" />
+  <input id="roomInput" placeholder="Комната (например: abc)" maxlength="20" />
+  <button id="joinBtn">Войти в игру</button>
+  <p style="margin:8px 0 0; font-size:13px; color:#a6adc8;">
+    Откройте эту же страницу во втором окне/на другом устройстве
+    и введите тот же номер комнаты — вы будете играть друг против друга!
+    Игра начнётся автоматически, когда в комнате 2+ игрока.
+  </p>
+</div>
+
+<div class="panel hidden" id="gamePanel">
+  <div id="scoreboard"></div>
+</div>
+
+<div id="board"></div>
+<div id="status"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+let ROWS = 10, COLS = 10;
+let boardEl = document.getElementById('board');
+let cells = [];
+let started = false;
+
+const joinPanel = document.getElementById('joinPanel');
+const gamePanel = document.getElementById('gamePanel');
+const scoreboard = document.getElementById('scoreboard');
+const statusEl = document.getElementById('status');
+
+document.getElementById('joinBtn').addEventListener('click', () => {
+  const name = document.getElementById('nameInput').value.trim();
+  const room = document.getElementById('roomInput').value.trim();
+  if (!name) { alert('Введите имя'); return; }
+  if (!room) { alert('Введите название комнаты'); return; }
+  socket.emit('join', { roomId: room, name });
+});
+
+socket.on('joined', (data) => {
+  ROWS = data.rows; COLS = data.cols;
+  joinPanel.classList.add('hidden');
+  gamePanel.classList.remove('hidden');
+  buildBoard();
+  statusEl.textContent = Ожидание второго игрока в комнате "${data.roomId}"...;
+});
+
+socket.on('error-msg', (msg) => alert(msg));
+
+function buildBoard() {
+  boardEl.innerHTML = '';
+  boardEl.style.gridTemplateColumns = repeat(${COLS}, 34px);
+  cells = [];
+  for (let r = 0; r < ROWS; r++) {
+    const row = [];
+    for (let c = 0; c < COLS; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.addEventListener('click', () => { if (started) socket.
+[07.12.2026 19:03] Лол: emit('reveal', { r, c }); });
+      cell.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        if (started) socket.emit('flag', { r, c });
+      });
+      boardEl.appendChild(cell);
+      row.push(cell);
+    }
+    cells.push(row);
+  }
+}
+
+socket.on('start', () => {
+  started = true;
+  statusEl.textContent = 'Игра началась! Кто первый откроет все безопасные клетки — победит.';
+});
+
+socket.on('revealed', (list) => {
+  for (const item of list) {
+    const cell = cells[item.r][item.c];
+    cell.classList.add('revealed');
+    if (item.adjacent > 0) {
+      cell.textContent = item.adjacent;
+      cell.dataset.n = item.adjacent;
+    }
+  }
+});
+
+socket.on('flagged', ({ r, c, flagged }) => {
+  const cell = cells[r][c];
+  cell.classList.toggle('flagged', flagged);
+  cell.textContent = flagged ? '🚩' : '';
+});
+
+socket.on('explode', ({ r, c }) => {
+  const cell = cells[r][c];
+  cell.classList.add('mine', 'revealed');
+  cell.textContent = '💥';
+  statusEl.textContent = 'Вы подорвались! Наблюдайте за игрой, лол.';
+});
+
+socket.on('state', (data) => {
+  scoreboard.innerHTML = '';
+  data.players.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'player' + (p.alive ? '' : ' dead');
+    div.textContent = ${p.name}: ${p.revealed}/${data.safeTotal};
+    scoreboard.appendChild(div);
+  });
+});
+
+socket.on('game-over', ({ winner }) => {
+  started = false;
+  statusEl.textContent = winner
+    ? 🏆 Победитель урааа!!^-^: ${winner}!
+    : '💀 Все игроки подорвались, бууум. Ничья.';
+});
+</script>
+</body>
+</html>
