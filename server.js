@@ -63,7 +63,8 @@ function floodReveal(field, r, c, revealedCells) {
 
 function createRoom(roomId) {
   return {
-    id: roomId, field: generateField(), players: {},
+    id: roomId,
+    players: {}
     started: false, finished: false, winner: null,
   };
 }
@@ -94,7 +95,7 @@ io.on('connection', (socket) => {
       socket.join(roomId);
       socket.data.roomId = roomId;
       socket.data.name = name;
-      room.players[socket.id] = { name, revealedCount: 0, alive: true };
+      room.players[socket.id] = { name, field: generateField(), revealedCount: 0, alive: true };
       socket.emit('joined', { rows: ROWS, cols: COLS, mines: MINES, roomId });
       if (Object.keys(room.players).length >= 2 && !room.started) {
         room.started = true;
@@ -108,7 +109,7 @@ io.on('connection', (socket) => {
       if (!room || room.finished || !room.started) return;
       const player = room.players[socket.id];
       if (!player || !player.alive) return;
-      const cell = room.field[r][c];
+      const cell = player.field[r][c];
       if (cell.revealed || cell.flagged) return;
       if (cell.mine) {
         player.alive = false;
@@ -123,7 +124,7 @@ io.on('connection', (socket) => {
         return;
       }
       const revealedCells = [];
-      floodReveal(room.field, r, c, revealedCells);
+      floodReveal(player.field, r, c, revealedCells);
       player.revealedCount += revealedCells.length;
       socket.emit('revealed', revealedCells);
       broadcastState(room);
@@ -137,7 +138,9 @@ io.on('connection', (socket) => {
     socket.on('flag', ({ r, c }) => {
       const room = rooms[socket.data.roomId];
       if (!room || room.finished || !room.started) return;
-      const cell = room.field[r][c];
+      const player = room.players[socket.id];
+      if (!player) return;
+      const cell = player.field[r][c];
       if (cell.revealed) return;
       cell.flagged = !cell.flagged;
       socket.emit('flagged', { r, c, flagged: cell.flagged });
