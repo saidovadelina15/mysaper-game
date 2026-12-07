@@ -1,4 +1,4 @@
-[07.12.2026 19:00] Лол: const express = require('express');
+const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
@@ -145,7 +145,7 @@ socket.emit('flagged', { r, c, flagged: cell.flagged });
 
 socket.on('disconnect', () => {
 const roomId = socket.data.roomId;
-[07.12.2026 19:00] Лол: if (!roomId) return;
+if (!roomId) return;
 const room = rooms[roomId];
 if (!room) return;
 delete room.players[socket.id];
