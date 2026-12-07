@@ -1,4 +1,4 @@
-[07.12.2026 19:03] Лол: <!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -113,7 +113,7 @@ function buildBoard() {
       const cell = document.createElement('div');
       cell.className = 'cell';
       cell.addEventListener('click', () => { if (started) socket.
-[07.12.2026 19:03] Лол: emit('reveal', { r, c }); });
+ socket.emit('reveal', { r, c }); });
       cell.addEventListener('contextmenu', (e) => {
         e.preventDefault();
         if (started) socket.emit('flag', { r, c });
