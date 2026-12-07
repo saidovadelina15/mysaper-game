@@ -98,7 +98,7 @@ socket.on('joined', (data) => {
   joinPanel.classList.add('hidden');
   gamePanel.classList.remove('hidden');
   buildBoard();
-  statusEl.textContent = 'Ожидание второго игрока в комнате "${data.roomId}"...';
+  statusEl.textContent = "Ожидание второго игрока в комнате" + data.roomId +"...";
 });
 
 socket.on('error-msg', (msg) => alert(msg));
@@ -159,7 +159,7 @@ socket.on('state', (data) => {
   data.players.forEach(p => {
     const div = document.createElement('div');
     div.className = 'player' + (p.alive ? '' : ' dead');
-    div.textContent = ${p.name}: ${p.revealed}/${data.safeTotal};
+    div.textContent = p.name + ": " + p.revealed + "/" + data.safeTotal;
     scoreboard.appendChild(div);
   });
 });
@@ -167,7 +167,7 @@ socket.on('state', (data) => {
 socket.on('game-over', ({ winner }) => {
   started = false;
   statusEl.textContent = winner
-    ? 🏆 Победитель урааа!!^-^: ${winner}!
+    ? "🏆 Победитель урааа!!^-^: " + winner + "!"
     : '💀 Все игроки подорвались, бууум. Ничья.';
 });
 </script>
