@@ -64,7 +64,7 @@ function floodReveal(field, r, c, revealedCells) {
 function createRoom(roomId) {
   return {
     id: roomId,
-    players: {}
+    players: {},
     started: false, finished: false, winner: null
   };
 }
